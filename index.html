@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TITAN — Skeleton Automatic</title>
+<link rel="preload" as="image" href="assets/watch-front.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400;500&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0805;
+  --umber:#170f08;
+  --gold:#d4a15e;
+  --rose:#c58a5f;
+  --ivory:#efe6d8;
+  --muted:#8a7a66;
+  --navy:#16283f;
+  --hairline:rgba(212,161,94,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{
+  background:var(--ink);
+  color:var(--ivory);
+  font-family:'Jost',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ── grain + vignette atmosphere ── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:50;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* ── typographic system ── */
+.display{font-family:'Marcellus',serif;font-weight:400;line-height:1.04}
+.eyebrow{
+  font-family:'Space Grotesk',monospace;
+  font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+  color:var(--gold);
+}
+.mono{font-family:'Space Grotesk',monospace}
+
+/* ── nav ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:26px 5vw;
+  mix-blend-mode:difference;
+}
+.wordmark{font-family:'Marcellus',serif;font-size:19px;letter-spacing:.34em;color:#fff}
+.nav-right{font-family:'Space Grotesk',monospace;font-size:10px;letter-spacing:.3em;color:#fff;opacity:.7}
+
+/* ── progress hairline ── */
+#progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--rose),var(--gold));
+  z-index:60;
+}
+
+/* ════ ACT I · HERO (pinned rotation stage) ════ */
+#stage-wrap{height:400vh;position:relative}
+#stage{
+  position:sticky;top:0;height:100vh;
+  display:grid;place-items:center;overflow:hidden;
+}
+#glow{
+  position:absolute;width:130vmin;height:130vmin;border-radius:50%;
+  background:radial-gradient(circle,rgba(140,90,35,.42) 0%,rgba(90,55,20,.18) 38%,transparent 68%);
+  filter:blur(10px);
+  transform:scale(.9);
+}
+.watch-layer{
+  position:absolute;
+  width:min(78vmin,760px);height:min(78vmin,760px);
+  object-fit:contain;
+  will-change:transform,opacity;
+}
+#watch-angle{opacity:0}
+
+#hero-copy{
+  position:absolute;z-index:5;text-align:center;
+  pointer-events:none;
+}
+#hero-copy .eyebrow{display:block;margin-bottom:22px}
+#hero-title{
+  font-size:clamp(52px,11vw,150px);
+  letter-spacing:.06em;
+  color:var(--ivory);
+  text-shadow:0 0 60px rgba(0,0,0,.6);
+}
+#hero-title em{font-style:normal;color:var(--gold)}
+#hero-sub{
+  margin-top:26px;font-size:14px;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--muted);
+}
+#scroll-cue{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--muted);font-family:'Space Grotesk',monospace;font-size:10px;letter-spacing:.34em;
+}
+#scroll-cue::after{
+  content:'';width:1px;height:52px;
+  background:linear-gradient(180deg,var(--gold),transparent);
+  animation:cue 2.2s ease-in-out infinite;
+}
+@keyframes cue{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+/* floating chapter marker inside stage */
+#stage-chapter{
+  position:absolute;left:5vw;bottom:6vh;
+  font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.32em;
+  color:var(--muted);opacity:0;
+}
+#stage-chapter b{color:var(--gold);font-weight:500}
+
+/* side annotations that fade in during rotation */
+.annotation{
+  position:absolute;max-width:230px;opacity:0;
+  font-size:13px;line-height:1.75;color:var(--muted);
+}
+.annotation .a-head{
+  font-family:'Marcellus',serif;font-size:19px;color:var(--ivory);
+  margin-bottom:8px;letter-spacing:.04em;
+}
+.annotation::before{
+  content:'';display:block;width:42px;height:1px;background:var(--gold);margin-bottom:16px;
+}
+#anno-left{left:7vw;top:50%;transform:translateY(-50%)}
+#anno-right{right:7vw;top:50%;transform:translateY(-50%);text-align:right}
+#anno-right::before{margin-left:auto}
+
+/* ════ ACT II · MANIFESTO ════ */
+#manifesto{
+  min-height:88vh;display:grid;place-items:center;
+  padding:16vh 8vw;position:relative;
+}
+#manifesto p{
+  font-family:'Marcellus',serif;
+  font-size:clamp(26px,4vw,52px);
+  line-height:1.42;text-align:center;max-width:1000px;
+  color:var(--muted);
+}
+#manifesto p .lit{color:var(--ivory)}
+#manifesto p .lit-gold{color:var(--gold)}
+
+/* ════ ACT III · ANATOMY (pinned exploded scrub) ════ */
+#anatomy-wrap{height:560vh;position:relative}
+#anatomy{
+  position:sticky;top:0;height:100vh;overflow:hidden;
+  display:flex;align-items:center;
+}
+#anatomy-visual{
+  position:absolute;inset:0;display:grid;place-items:center;
+}
+#exploded{
+  width:min(94vw,1500px);
+  object-fit:contain;
+  clip-path:inset(0 100% 0 0);
+  filter:brightness(1.02);
+}
+#anatomy-header{
+  position:absolute;top:11vh;left:0;right:0;text-align:center;z-index:4;
+}
+#anatomy-header .eyebrow{display:block;margin-bottom:14px}
+#anatomy-header h2{font-size:clamp(30px,5vw,62px);letter-spacing:.05em}
+
+#component-rail{
+  position:absolute;bottom:9vh;left:0;right:0;
+  display:flex;justify-content:center;gap:clamp(8px,1.6vw,26px);
+  flex-wrap:wrap;padding:0 4vw;z-index:4;
+}
+.comp{
+  font-family:'Space Grotesk',monospace;
+  font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--muted);opacity:.32;
+  display:flex;align-items:center;gap:8px;
+  transition:opacity .3s,color .3s;
+  white-space:nowrap;
+}
+.comp .n{color:var(--gold);opacity:.7}
+.comp.lit{opacity:1;color:var(--ivory)}
+.comp.lit .n{opacity:1}
+
+/* ════ ACT IV · MOVEMENT SPECS ════ */
+#specs{
+  padding:18vh 8vw 20vh;position:relative;
+  background:linear-gradient(180deg,var(--ink) 0%,var(--umber) 50%,var(--ink) 100%);
+}
+#specs .eyebrow{display:block;text-align:center;margin-bottom:16px}
+#specs h2{
+  text-align:center;font-size:clamp(30px,4.6vw,58px);
+  letter-spacing:.05em;margin-bottom:12vh;
+}
+.spec-grid{
+  max-width:1080px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--hairline);
+  border-left:1px solid var(--hairline);
+}
+.spec{
+  border-right:1px solid var(--hairline);
+  border-bottom:1px solid var(--hairline);
+  padding:44px 34px 40px;
+  position:relative;overflow:hidden;
+}
+.spec::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 120%,rgba(212,161,94,.10),transparent 65%);
+  opacity:0;transition:opacity .5s;
+}
+.spec:hover::after{opacity:1}
+.spec-val{
+  font-family:'Marcellus',serif;font-size:clamp(30px,3.4vw,44px);
+  color:var(--gold);letter-spacing:.02em;
+}
+.spec-val small{font-size:.5em;color:var(--muted);letter-spacing:.14em}
+.spec-key{
+  margin-top:12px;font-family:'Space Grotesk',monospace;
+  font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+}
+
+/* ════ FINALE ════ */
+#finale{
+  min-height:100vh;display:grid;place-items:center;
+  position:relative;overflow:hidden;text-align:center;
+  padding:14vh 6vw;
+}
+#finale-glow{
+  position:absolute;width:120vmin;height:120vmin;border-radius:50%;
+  background:radial-gradient(circle,rgba(140,90,35,.34) 0%,transparent 62%);
+  filter:blur(14px);
+}
+#finale img{
+  width:min(58vmin,520px);display:block;margin:0 auto 6vh;
+  filter:drop-shadow(0 40px 80px rgba(0,0,0,.7));
+}
+#finale h2{font-size:clamp(30px,5vw,64px);letter-spacing:.06em;margin-bottom:22px}
+#finale p{color:var(--muted);letter-spacing:.24em;text-transform:uppercase;font-size:12px}
+.cta{
+  display:inline-block;margin-top:52px;padding:17px 58px;
+  font-family:'Space Grotesk',monospace;font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--gold);border:1px solid var(--gold);
+  text-decoration:none;position:relative;overflow:hidden;
+  transition:color .4s;
+}
+.cta::before{
+  content:'';position:absolute;inset:0;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1);
+  z-index:-1;
+}
+.cta:hover{color:var(--ink)}
+.cta:hover::before{transform:scaleX(1)}
+
+footer{
+  padding:40px 5vw;display:flex;justify-content:space-between;
+  border-top:1px solid var(--hairline);
+  font-family:'Space Grotesk',monospace;font-size:10px;letter-spacing:.26em;
+  color:var(--muted);text-transform:uppercase;
+}
+
+/* reveal util */
+.reveal{opacity:0;transform:translateY(44px)}
+
+/* focus visibility */
+a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+
+@media (max-width:820px){
+  .annotation{display:none}
+  .spec-grid{grid-template-columns:1fr 1fr}
+  #component-rail{gap:10px 18px}
+}
+@media (max-width:520px){
+  .spec-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  #scroll-cue::after{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav>
+  <div class="wordmark">TITAN</div>
+  <div class="nav-right">SKELETON · AUTOMATIC</div>
+</nav>
+
+<!-- ═══════════ ACT I · THE ROTATION ═══════════ -->
+<div id="stage-wrap">
+  <section id="stage">
+    <div id="glow"></div>
+
+    <img id="watch-front" class="watch-layer" src="assets/watch-front.jpg" alt="Titan skeleton automatic watch, front view">
+    <img id="watch-angle" class="watch-layer" src="assets/watch-angle.jpg" alt="Titan skeleton automatic watch, angled profile view">
+
+    <div id="hero-copy">
+      <span class="eyebrow">Titan · Maison Collection</span>
+      <h1 id="hero-title" class="display">TIME, <em>LAID BARE</em></h1>
+      <div id="hero-sub">Skeleton Automatic · Rose Gold</div>
+    </div>
+
+    <div class="annotation" id="anno-left">
+      <div class="a-head">Open-heart dial</div>
+      The navy chapter ring frames a fully skeletonised movement — every gear, jewel and spring on permanent display.
+    </div>
+    <div class="annotation" id="anno-right">
+      <div class="a-head">Rose-gold profile</div>
+      A slim, polished case that catches light the way only warm metal can. The signed crown sits flush at three o'clock.
+    </div>
+
+    <div id="stage-chapter"><b>01</b> / THE FACE</div>
+    <div id="scroll-cue">SCROLL</div>
+  </section>
+</div>
+
+<!-- ═══════════ ACT II · MANIFESTO ═══════════ -->
+<section id="manifesto">
+  <p class="reveal">
+    Most watches <span class="lit">hide their work</span> behind a dial.
+    This one was built to be <span class="lit-gold">opened</span> —
+    so that every second you read is a second you can <span class="lit">watch being made</span>.
+  </p>
+</section>
+
+<!-- ═══════════ ACT III · ANATOMY ═══════════ -->
+<div id="anatomy-wrap">
+  <section id="anatomy">
+    <div id="anatomy-header">
+      <span class="eyebrow">02 / The Anatomy</span>
+      <h2 class="display">Nine parts. One heartbeat.</h2>
+    </div>
+
+    <div id="anatomy-visual">
+      <img id="exploded" src="assets/watch-exploded.jpg" alt="Exploded technical view of the Titan skeleton automatic — sapphire crystal, dial ring, skeleton dial, hands, movement, date wheel, case back, crown, case with strap">
+    </div>
+
+    <div id="component-rail">
+      <span class="comp"><span class="n">01</span>Sapphire Crystal</span>
+      <span class="comp"><span class="n">02</span>Dial Ring</span>
+      <span class="comp"><span class="n">03</span>Skeleton Dial</span>
+      <span class="comp"><span class="n">04</span>Hands</span>
+      <span class="comp"><span class="n">05</span>Movement</span>
+      <span class="comp"><span class="n">06</span>Date Wheel</span>
+      <span class="comp"><span class="n">07</span>Case Back</span>
+      <span class="comp"><span class="n">08</span>Crown</span>
+      <span class="comp"><span class="n">09</span>Case &amp; Strap</span>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ ACT IV · SPECIFICATIONS ═══════════ -->
+<section id="specs">
+  <span class="eyebrow">03 / The Movement</span>
+  <h2 class="display reveal">Engineered to be watched</h2>
+
+  <div class="spec-grid">
+    <div class="spec reveal"><div class="spec-val">Automatic</div><div class="spec-key">Self-winding calibre</div></div>
+    <div class="spec reveal"><div class="spec-val">21,600 <small>VPH</small></div><div class="spec-key">Beat rate</div></div>
+    <div class="spec reveal"><div class="spec-val">40 <small>HRS</small></div><div class="spec-key">Power reserve</div></div>
+    <div class="spec reveal"><div class="spec-val">Sapphire</div><div class="spec-key">Scratch-resistant crystal</div></div>
+    <div class="spec reveal"><div class="spec-val">42 <small>MM</small></div><div class="spec-key">Rose-gold case</div></div>
+    <div class="spec reveal"><div class="spec-val">5 <small>ATM</small></div><div class="spec-key">Water resistance</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ FINALE ═══════════ -->
+<section id="finale">
+  <div id="finale-glow"></div>
+  <div>
+    <img class="reveal" src="assets/watch-front.jpg" alt="Titan skeleton automatic watch">
+    <h2 class="display reveal">Wear the mechanism.</h2>
+    <p class="reveal">Skeleton Automatic · Limited Release</p>
+    <a class="cta reveal" href="#stage-wrap">Discover the collection</a>
+  </div>
+</section>
+
+<footer>
+  <span>© TITAN COMPANY LIMITED</span>
+  <span>MADE TO BE OPENED</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── scroll progress hairline ── */
+gsap.to('#progress',{width:'100%',ease:'none',
+  scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.3}});
+
+if(!reduced){
+
+/* ═══ ACT I — pinned rotation: front → angle ═══ */
+const stageTL = gsap.timeline({
+  scrollTrigger:{trigger:'#stage-wrap',start:'top top',end:'bottom bottom',scrub:.6}
+});
+
+stageTL
+  // settle: hero copy recedes, watch takes the frame
+  .to('#hero-copy',{opacity:0,y:-70,scale:.94,duration:.16,ease:'power2.in'},0)
+  .to('#scroll-cue',{opacity:0,duration:.08},0)
+  .to('#stage-chapter',{opacity:1,duration:.08},.1)
+
+  // the "rotation": front view compresses on X-axis + fades as angle view expands in
+  .fromTo('#watch-front',
+    {scale:1,rotateY:0},
+    {scaleX:.62,rotate:-3,opacity:0,duration:.42,ease:'power2.inOut'},.18)
+  .fromTo('#watch-angle',
+    {scaleX:.62,rotate:3,opacity:0},
+    {scaleX:1,scale:1.02,rotate:0,opacity:1,duration:.42,ease:'power2.inOut'},.18)
+  .to('#glow',{scale:1.12,opacity:.9,duration:.4},.2)
+
+  // annotations arrive with the profile
+  .fromTo('#anno-left',{opacity:0,x:-36},{opacity:1,x:0,duration:.14},.52)
+  .fromTo('#anno-right',{opacity:0,x:36},{opacity:1,x:0,duration:.14},.58)
+
+  // exit: everything breathes out before the manifesto
+  .to(['#anno-left','#anno-right'],{opacity:0,duration:.1},.86)
+  .to('#watch-angle',{scale:1.16,opacity:0,duration:.14,ease:'power2.in'},.88)
+  .to('#glow',{opacity:0,duration:.12},.88);
+
+/* subtle parallax drift on the watch while pinned */
+gsap.to('.watch-layer',{y:-26,ease:'none',
+  scrollTrigger:{trigger:'#stage-wrap',start:'top top',end:'bottom bottom',scrub:1.4}});
+
+/* ═══ ACT II — manifesto reveal ═══ */
+gsap.fromTo('#manifesto p',{opacity:0,y:60},{opacity:1,y:0,duration:1.1,ease:'power3.out',
+  scrollTrigger:{trigger:'#manifesto',start:'top 72%'}});
+
+/* ═══ ACT III — exploded view wipe + component rail ═══ */
+const comps = gsap.utils.toArray('.comp');
+const anatomyTL = gsap.timeline({
+  scrollTrigger:{
+    trigger:'#anatomy-wrap',start:'top top',end:'bottom bottom',scrub:.5,
+    onUpdate(self){
+      // light components as the wipe crosses them (left → right)
+      const lit = Math.floor(gsap.utils.clamp(0,1,(self.progress-.06)/.72) * comps.length);
+      comps.forEach((c,i)=>c.classList.toggle('lit', i < lit));
+    }
+  }
+});
+anatomyTL
+  .fromTo('#anatomy-header',{opacity:0,y:40},{opacity:1,y:0,duration:.1},0)
+  .fromTo('#exploded',
+    {clipPath:'inset(0 100% 0 0)',scale:1.04},
+    {clipPath:'inset(0 0% 0 0)',scale:1,duration:.72,ease:'none'},.06)
+  // hold the full diagram, then a slow push-in as the section releases
+  .to('#exploded',{scale:1.05,duration:.22,ease:'power1.inOut'},.78);
+
+/* ═══ ACT IV + finale — reveals ═══ */
+gsap.utils.toArray('.reveal').forEach(el=>{
+  gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 84%'}});
+});
+
+/* finale glow breathes */
+gsap.to('#finale-glow',{scale:1.1,opacity:.8,duration:3.4,yoyo:true,repeat:-1,ease:'sine.inOut'});
+
+} else {
+  // reduced motion: show everything, no scrub choreography
+  gsap.set(['.reveal','#anno-left','#anno-right','#manifesto p'],{opacity:1,y:0,x:0});
+  gsap.set('#exploded',{clipPath:'inset(0 0% 0 0)'});
+  document.querySelectorAll('.comp').forEach(c=>c.classList.add('lit'));
+}
+
+/* smooth anchor for CTA */
+document.querySelector('.cta').addEventListener('click',e=>{
+  e.preventDefault();
+  window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+});
+</script>
+</body>
+</html>
